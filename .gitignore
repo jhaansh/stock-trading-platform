@@ -1,0 +1,15 @@
+# Build output
+target/
+
+# IntelliJ (run configs hold your secrets)
+.idea/
+*.iml
+
+# Secrets
+my-secrets.txt
+.env
+*.env
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # USER-SERVICE (public)
+            - id: user-service-public
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/register,/api/v1/users/login
+
+            # USER-SERVICE (needs token)
+            - id: user-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/me
+              filters:
+                - name: JwtAuthFilter
+
+            # MARKET-DATA-SERVICE
+            - id: market-data-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/market/**
+              filters:
+                - name: JwtAuthFilter
+
+            # WEBSOCKET
+            - id: market-websocket
+              uri: http://localhost:8082
+              predicates:
+                - Path=/ws/**
+
+            # ORDER-SERVICE
+            - id: order-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/v1/orders/**
+              filters:
+                - name: JwtAuthFilter
+
+            # PORTFOLIO-SERVICE
+            - id: portfolio-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/v1/portfolio/me
+              filters:
+                - name: JwtAuthFilter
+
+jwt:
+  secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
